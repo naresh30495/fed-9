@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>React Router Book App</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- React, ReactDOM, and React Router DOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-router-dom@6/umd/react-router-dom.development.js" crossorigin></script>
+
+    <!-- Babel (for JSX compilation in browser) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+
+  <body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+    <div id="root" class="w-full max-w-3xl"></div>
+
+    <script type="text/babel">
+      const { BrowserRouter, Routes, Route, Link, useParams, useNavigate } = ReactRouterDOM;
+      const { useState, useEffect } = React;
+
+      // 📚 Simulated book data
+      const bookData = [
+        {
+          id: 1,
+          title: "The Great Gatsby",
+          author: "F. Scott Fitzgerald",
+          description:
+            "A story of the mysterious millionaire Jay Gatsby and his obsession with the beautiful Daisy Buchanan.",
+          rating: 4.5,
+        },
+        {
+          id: 2,
+          title: "To Kill a Mockingbird",
+          author: "Harper Lee",
+          description:
+            "A young girl's journey through racial injustice and moral growth in the American South.",
+          rating: 4.8,
+        },
+        {
+          id: 3,
+          title: "1984",
+          author: "George Orwell",
+          description:
+            "A dystopian novel exploring surveillance, totalitarianism, and freedom of thought.",
+          rating: 4.7,
+        },
+      ];
+
+      // 📖 BookCard Component
+      function BookCard({ book }) {
+        return (
+          <div className="border rounded-lg p-4 bg-white shadow hover:shadow-lg transition">
+            <h2 className="text-xl font-semibold text-blue-600">{book.title}</h2>
+            <p className="text-gray-700 mb-2">by {book.author}</p>
+            <Link
+              to={`/book/${book.id}`}
+              className="inline-block mt-2 text-sm bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600"
+            >
+              View Details
+            </Link>
+          </div>
+        );
+      }
+
+      // 📘 BookDetail Component
+      function BookDetail({ books }) {
+        const { id } = useParams();
+        const navigate = useNavigate();
+        const book = books.find((b) => b.id === parseInt(id));
+
+        if (!book) {
+          return (
+            <div className="p-6 bg-white rounded shadow text-center">
+              <h2 className="text-xl text-red-500 font-bold mb-4">Book Not Found</h2>
+              <button
+                onClick={() => navigate("/")}
+                className="bg-blue-500 text-white px-4 py-2 rounded"
+              >
+                Back to List
+              </button>
+            </div>
+          );
+        }
+
+        return (
+          <div className="bg-white p-6 rounded shadow">
+            <h1 className="text-3xl font-bold text-blue-700 mb-2">{book.title}</h1>
+            <p className="text-gray-600 mb-4">by {book.author}</p>
+            <p className="text-gray-800 mb-4">{book.description}</p>
+            <p className="font-semibold">⭐ Rating: {book.rating}</p>
+            <button
+              onClick={() => navigate("/")}
+              className="mt-4 px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
+            >
+              Back
+            </button>
+          </div>
+        );
+      }
+
+      // 🏠 BookList Component
+      function BookList({ books }) {
+        return (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {books.map((book) => (
+              <BookCard key={book.id} book={book} />
+            ))}
+          </div>
+        );
+      }
+
+      // 🧩 Parent App Component
+      function App() {
+        const [books, setBooks] = useState([]);
+
+        useEffect(() => {
+          // Simulate API fetch
+          setTimeout(() => setBooks(bookData), 500);
+        }, []);
+
+        return (
+          <BrowserRouter>
+            <div className="bg-white p-6 rounded-lg shadow-lg">
+              <header className="flex justify-between items-center mb-6">
+                <h1 className="text-2xl font-bold text-blue-600">📚 React Book App</h1>
+                <Link to="/" className="text-sm text-blue-500 hover:underline">
+                  Home
+                </Link>
+              </header>
+
+              <Routes>
+                <Route path="/" element={<BookList books={books} />} />
+                <Route path="/book/:id" element={<BookDetail books={books} />} />
+              </Routes>
+            </div>
+          </BrowserRouter>
+        );
+      }
+
+      // Render App
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
+
